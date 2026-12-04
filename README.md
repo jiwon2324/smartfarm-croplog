@@ -94,7 +94,7 @@ JDK 17 이상이 필요하다. Maven을 따로 설치하지 않아도 Maven Wrap
 - STS: `File → Import → Existing Maven Projects` → 이 폴더 선택 → `CropLogApplication` 우클릭 → `Run As → Spring Boot App`
 - 접속: <http://localhost:8080>
 - H2 콘솔: <http://localhost:8080/h2-console> (JDBC URL `jdbc:h2:mem:croplog`, 사용자 `sa`)
-- 실행하면 예시 데이터 6건이 자동으로 들어간다.
+- 실행하면 예시 데이터 17건(작물 5종, A·B·C동)이 자동으로 들어간다.
 
 테스트 실행:
 
