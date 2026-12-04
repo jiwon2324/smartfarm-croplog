@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('페이지를 찾을 수 없음')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container narrow error-page">
+    <p class="error-code">404</p>
+    <h1>찾는 재배 일지가 없어요</h1>
+    <p th:text="${message} ?: '주소가 바뀌었거나 삭제된 일지입니다.'">주소가 바뀌었거나 삭제된 일지입니다.</p>
+    <a class="btn" th:href="@{/logs}">목록으로 돌아가기</a>
+</main>
+</body>
+</html>

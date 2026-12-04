@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${mode == 'edit'} ? '일지 수정' : '새 일지 등록')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container narrow">
+    <h1 th:text="${mode == 'edit'} ? '재배 일지 수정' : '새 재배 일지 등록'">새 재배 일지 등록</h1>
+
+    <!-- 검증에 실패하면 위쪽에 요약을 보여 준다 -->
+    <div class="error-summary" th:if="${#fields.hasErrors('${form.*}')}">
+        입력값을 확인해 주세요. 빨간 칸 <strong th:text="${#fields.errors('${form.*}').size()}">0</strong>개를 고쳐야 저장됩니다.
+    </div>
+
+    <!--
+        novalidate: 브라우저 자체 검사를 끄고, 서버(@Valid)의 검사 결과를 그대로 보여 준다.
+        th:object + th:field: 검증 실패 시 사용자가 입력한 값이 그대로 남아 있다.
+    -->
+    <form class="card form" novalidate method="post"
+          th:object="${form}"
+          th:action="${mode == 'edit'} ? @{/logs/{id}/edit(id=${logId})} : @{/logs}">
+
+        <div class="row">
+            <div class="field" th:classappend="${#fields.hasErrors('cropType')} ? 'has-error'">
+                <label for="cropType">작물 *</label>
+                <select th:field="*{cropType}" id="cropType">
+                    <option value="">선택하세요</option>
+                    <option th:each="c : ${cropTypes}" th:value="${c}"
+                            th:text="${c.label} + ' (적정 ' + ${c.minTemp} + '~' + ${c.maxTemp} + '℃)'">상추</option>
+                </select>
+                <p class="error" th:errors="*{cropType}">오류</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('bedCode')} ? 'has-error'">
+                <label for="bedCode">재배 구역 *</label>
+                <input type="text" th:field="*{bedCode}" id="bedCode" placeholder="예: A-1" maxlength="10">
+                <p class="error" th:errors="*{bedCode}">오류</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="field" th:classappend="${#fields.hasErrors('plantedDate')} ? 'has-error'">
+                <label for="plantedDate">심은 날 *</label>
+                <input type="date" th:field="*{plantedDate}" id="plantedDate">
+                <p class="error" th:errors="*{plantedDate}">오류</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('expectedHarvestDate')} ? 'has-error'">
+                <label for="expectedHarvestDate">수확 예정일 *</label>
+                <input type="date" th:field="*{expectedHarvestDate}" id="expectedHarvestDate">
+                <p class="error" th:errors="*{expectedHarvestDate}">오류</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="field" th:classappend="${#fields.hasErrors('temperature')} ? 'has-error'">
+                <label for="temperature">온도 (℃) *</label>
+                <input type="text" inputmode="decimal" th:field="*{temperature}" id="temperature" placeholder="-10 ~ 50">
+                <p class="error" th:errors="*{temperature}">오류</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('humidity')} ? 'has-error'">
+                <label for="humidity">습도 (%) *</label>
+                <input type="text" inputmode="numeric" th:field="*{humidity}" id="humidity" placeholder="0 ~ 100">
+                <p class="error" th:errors="*{humidity}">오류</p>
+            </div>
+        </div>
+
+        <div class="field" th:classappend="${#fields.hasErrors('status')} ? 'has-error'">
+            <span class="label">생육 상태 *</span>
+            <div class="radios">
+                <label th:each="s : ${statuses}" class="radio">
+                    <input type="radio" th:field="*{status}" th:value="${s}">
+                    <span th:text="${s.label}">생육 중</span>
+                </label>
+            </div>
+            <p class="error" th:errors="*{status}">오류</p>
+        </div>
+
+        <div class="field" th:classappend="${#fields.hasErrors('memo')} ? 'has-error'">
+            <label for="memo">메모 <small>(200자 이하)</small></label>
+            <textarea th:field="*{memo}" id="memo" rows="3" placeholder="관찰 내용, 작업 기록 등"></textarea>
+            <p class="error" th:errors="*{memo}">오류</p>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn" th:text="${mode == 'edit'} ? '수정 저장' : '등록하기'">등록하기</button>
+            <a class="btn btn-ghost"
+               th:href="${mode == 'edit'} ? @{/logs/{id}(id=${logId})} : @{/logs}">취소</a>
+        </div>
+    </form>
+</main>
+
+</body>
+</html>

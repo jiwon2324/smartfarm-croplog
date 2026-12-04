@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('재배 일지 목록')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <h1>재배 일지 목록</h1>
+
+    <!-- 요약 통계 카드 -->
+    <section class="stats">
+        <div class="stat">
+            <span class="stat-label">전체 기록</span>
+            <strong th:text="${stats.total}">0</strong>
+        </div>
+        <div class="stat">
+            <span class="stat-label">생육 중</span>
+            <strong th:text="${stats.growing}">0</strong>
+        </div>
+        <div class="stat">
+            <span class="stat-label">평균 온도</span>
+            <strong th:text="${#numbers.formatDecimal(stats.avgTemp, 1, 1)} + '℃'">0℃</strong>
+        </div>
+        <div class="stat">
+            <span class="stat-label">평균 습도</span>
+            <strong th:text="${#numbers.formatDecimal(stats.avgHumidity, 1, 0)} + '%'">0%</strong>
+        </div>
+        <div class="stat" th:classappend="${stats.warningCount > 0} ? 'stat-warn'">
+            <span class="stat-label">환경 주의</span>
+            <strong th:text="${stats.warningCount} + '건'">0건</strong>
+        </div>
+    </section>
+
+    <!-- 필터·검색·정렬 (GET 요청이라 주소에 조건이 남아 공유·새로고침 가능) -->
+    <form class="filters" th:action="@{/logs}" method="get">
+        <select name="crop" aria-label="작물">
+            <option value="">전체 작물</option>
+            <option th:each="c : ${cropTypes}" th:value="${c}" th:text="${c.label}"
+                    th:selected="${c == crop}">상추</option>
+        </select>
+        <select name="status" aria-label="생육 상태">
+            <option value="">전체 상태</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"
+                    th:selected="${s == status}">생육 중</option>
+        </select>
+        <input type="search" name="keyword" th:value="${keyword}" placeholder="구역·메모 검색 (예: A-1 환기)">
+        <select name="sort" aria-label="정렬">
+            <option value="harvest" th:selected="${sort == 'harvest'}">수확 임박순</option>
+            <option value="planted" th:selected="${sort == 'planted'}">최근 심은 순</option>
+            <option value="temp" th:selected="${sort == 'temp'}">온도 높은 순</option>
+        </select>
+        <button type="submit" class="btn">조회</button>
+        <a class="btn btn-ghost" th:href="@{/logs}">초기화</a>
+    </form>
+
+    <p class="empty" th:if="${#lists.isEmpty(logs)}">
+        조건에 맞는 재배 일지가 없습니다. <a th:href="@{/logs/new}">새 일지를 등록</a>해 보세요.
+    </p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(logs)}">
+        <table>
+            <thead>
+            <tr>
+                <th>작물</th>
+                <th>구역</th>
+                <th>심은 날</th>
+                <th>수확 예정</th>
+                <th>온도 / 습도</th>
+                <th>환경</th>
+                <th>상태</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="log : ${logs}" th:with="dday=${log.daysUntilHarvest(today)}">
+                <td><a class="crop-link" th:href="@{/logs/{id}(id=${log.id})}" th:text="${log.cropType.label}">상추</a></td>
+                <td th:text="${log.bedCode}">A-1</td>
+                <td th:text="${#temporals.format(log.plantedDate, 'yyyy-MM-dd')}">2026-11-01</td>
+                <td>
+                    <span th:text="${#temporals.format(log.expectedHarvestDate, 'MM-dd')}">12-10</span>
+                    <span th:if="${log.status.name() == 'GROWING'}" class="dday"
+                          th:classappend="${dday <= 7} ? 'dday-soon'"
+                          th:text="${dday > 0} ? 'D-' + ${dday} : (${dday == 0} ? 'D-DAY' : '지남 ' + ${-dday} + '일')">D-5</span>
+                </td>
+                <td th:text="${log.temperature} + '℃ / ' + ${log.humidity} + '%'">21℃ / 70%</td>
+                <td>
+                    <span th:if="${log.environmentOk}" class="badge badge-ok">적정</span>
+                    <span th:unless="${log.environmentOk}" class="badge badge-warn">주의</span>
+                </td>
+                <td><span class="badge" th:classappend="'status-' + ${log.status.name().toLowerCase()}"
+                          th:text="${log.status.label}">생육 중</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+</body>
+</html>

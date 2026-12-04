@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('서버 오류')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container narrow error-page">
+    <p class="error-code">500</p>
+    <h1>잠시 문제가 생겼어요</h1>
+    <p>서버에서 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.</p>
+    <a class="btn" th:href="@{/logs}">목록으로 돌아가기</a>
+</main>
+</body>
+</html>

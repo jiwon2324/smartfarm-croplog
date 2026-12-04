@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<!-- 모든 화면이 함께 쓰는 조각(fragment): head, 상단 메뉴, 안내 메시지 -->
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | 스마트팜 재배 일지'">스마트팜 재배 일지</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:fragment="header" class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" th:href="@{/logs}">🌱 스마트팜 재배 일지</a>
+        <nav class="nav">
+            <a th:href="@{/logs}">일지 목록</a>
+            <a class="btn btn-small" th:href="@{/logs/new}">+ 새 일지</a>
+        </nav>
+    </div>
+</header>
+
+<div th:fragment="flash" th:if="${message}" class="flash" th:text="${message}">저장했습니다.</div>
+
+
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('일지 상세')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container narrow" th:with="dday=${log.daysUntilHarvest(today)}, crop=${log.cropType}">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <p class="breadcrumb"><a th:href="@{/logs}">← 목록으로</a></p>
+
+    <div class="detail-head">
+        <h1>
+            <span th:text="${crop.label}">상추</span>
+            <small th:text="${log.bedCode} + ' 구역'">A-1 구역</small>
+        </h1>
+        <span class="badge" th:classappend="'status-' + ${log.status.name().toLowerCase()}"
+              th:text="${log.status.label}">생육 중</span>
+    </div>
+
+    <section class="card">
+        <dl class="info">
+            <dt>심은 날</dt>
+            <dd th:text="${#temporals.format(log.plantedDate, 'yyyy년 M월 d일')}">2026년 11월 1일</dd>
+
+            <dt>수확 예정일</dt>
+            <dd>
+                <span th:text="${#temporals.format(log.expectedHarvestDate, 'yyyy년 M월 d일')}">2026년 12월 10일</span>
+                <span th:if="${log.status.name() == 'GROWING'}" class="dday"
+                      th:classappend="${dday <= 7} ? 'dday-soon'"
+                      th:text="${dday > 0} ? 'D-' + ${dday} : (${dday == 0} ? 'D-DAY' : '예정일 ' + ${-dday} + '일 지남')">D-5</span>
+            </dd>
+
+            <dt>메모</dt>
+            <dd th:text="${log.memo} ?: '-'">메모</dd>
+        </dl>
+    </section>
+
+    <!-- 작물별 적정 범위와 비교 -->
+    <h2>환경 점검</h2>
+    <section class="env">
+        <div class="env-item" th:classappend="${crop.isTempOk(log.temperature)} ? 'ok' : 'warn'">
+            <span class="env-label">온도</span>
+            <strong th:text="${log.temperature} + '℃'">21℃</strong>
+            <span class="env-range" th:text="'적정 ' + ${crop.minTemp} + ' ~ ' + ${crop.maxTemp} + '℃'">적정</span>
+            <span class="env-result" th:text="${crop.isTempOk(log.temperature)} ? '적정' :
+                  (${log.temperature < crop.minTemp} ? '낮음 - 보온 필요' : '높음 - 환기 필요')">적정</span>
+        </div>
+        <div class="env-item" th:classappend="${crop.isHumidityOk(log.humidity)} ? 'ok' : 'warn'">
+            <span class="env-label">습도</span>
+            <strong th:text="${log.humidity} + '%'">70%</strong>
+            <span class="env-range" th:text="'적정 ' + ${crop.minHumidity} + ' ~ ' + ${crop.maxHumidity} + '%'">적정</span>
+            <span class="env-result" th:text="${crop.isHumidityOk(log.humidity)} ? '적정' :
+                  (${log.humidity < crop.minHumidity} ? '낮음 - 관수 필요' : '높음 - 제습 필요')">적정</span>
+        </div>
+    </section>
+
+    <div class="actions">
+        <a class="btn" th:href="@{/logs/{id}/edit(id=${log.id})}">수정</a>
+        <form th:action="@{/logs/{id}/delete(id=${log.id})}" method="post"
+              onsubmit="return confirm('이 재배 일지를 삭제할까요?');">
+            <button type="submit" class="btn btn-danger">삭제</button>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>
